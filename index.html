@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0a0f16" />
+  <meta name="description" content="SBS Tracker – a modern Strength PWA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="120x120" href="assets/icon-120.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="assets/icon-152.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="assets/icon-167.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="assets/icon-512.png" />
+  <link rel="apple-touch-startup-image" href="assets/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="assets/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="assets/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="assets/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" />
+  <link rel="apple-touch-startup-image" href="assets/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>SBS Tracker</title>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-text">
+          <div class="brand-title">SBS Tracker</div>
+          <div class="brand-sub" id="programLabel">Reps‑to‑Failure</div>
+        </div>
+      </div>
+      <button id="settingsBtn" class="icon-btn hidden" aria-label="Settings">⚙︎</button>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <div class="hero-label">Current Block</div>
+        <div class="hero-value" id="currentWeekLabel">Week 1</div>
+        <div class="hero-sub" id="currentDayLabel">Day 1 · 3x</div>
+      </div>
+      <div class="hero-card ghost">
+        <div class="hero-label">Next Progression</div>
+        <div class="hero-value" id="nextProgressionLabel">Locked</div>
+        <div class="hero-sub">Complete AMRAPs to unlock</div>
+      </div>
+    </section>
+
+    <section class="week-strip" id="weekStrip"></section>
+
+    <section class="day-tabs" id="dayTabs"></section>
+
+    <section class="workout" id="workoutList"></section>
+
+    <section class="week-overview" id="weekOverview"></section>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="workout">Workout</button>
+      <button class="nav-btn" data-view="overview">Overview</button>
+      <button class="nav-btn" data-view="history">History</button>
+      <button class="nav-btn" data-view="settings">Settings</button>
+    </nav>
+
+    <section class="panel" id="historyPanel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Progression History</div>
+          <div class="panel-sub">Last‑set reps drive next week’s weights</div>
+        </div>
+        <button class="icon-btn" id="closeHistory">✕</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <section class="panel" id="settingsPanel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Settings</div>
+          <div class="panel-sub">Personalize your plan</div>
+        </div>
+        <button class="icon-btn" id="closeSettings">✕</button>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label>Program Template</label>
+          <select id="programTypeSelect">
+            <option value="strength">Reps‑to‑Failure</option>
+            <option value="hypertrophy">Hypertrophy</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Program Variant</label>
+          <select id="variantSelect">
+            <option value="3x">3x</option>
+            <option value="4x">4x</option>
+            <option value="5xa">5x A</option>
+            <option value="5xb">5x B</option>
+            <option value="6x">6x</option>
+          </select>
+        </div>
+        <div id="auxMaxWarning" class="settings-warning hidden"></div>
+        <div class="field">
+          <label>Rounding (kg)</label>
+          <input type="number" id="roundingInput" step="0.5" min="0.5" />
+        </div>
+        <div class="field">
+          <label>Squat 1RM</label>
+          <input type="number" id="squatInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Bench 1RM</label>
+          <input type="number" id="benchInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Deadlift 1RM</label>
+          <input type="number" id="deadliftInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Block Pulls 1RM</label>
+          <input type="number" id="blockPullInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>OHP 1RM</label>
+          <input type="number" id="ohpInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Theme</label>
+          <select id="themeSelect">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="system">System</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Units</label>
+          <select id="unitSelect">
+            <option value="kg">kg</option>
+            <option value="lb">lb</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Barbell Weight</label>
+          <input type="number" id="barbellInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Plates (comma separated)</label>
+          <input type="text" id="platesInput" placeholder="e.g., 25,20,15,10,5,2.5,1.25" />
+        </div>
+        <div class="field">
+          <label>Squat Aux 1</label>
+          <select id="squatAux1Select"></select>
+        </div>
+        <div class="field">
+          <label>Squat Aux 1 Max</label>
+          <input type="number" id="squatAux1MaxInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Squat Aux 2</label>
+          <select id="squatAux2Select"></select>
+        </div>
+        <div class="field">
+          <label>Squat Aux 2 Max</label>
+          <input type="number" id="squatAux2MaxInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Bench Aux 1</label>
+          <select id="benchAux1Select"></select>
+        </div>
+        <div class="field">
+          <label>Bench Aux 1 Max</label>
+          <input type="number" id="benchAux1MaxInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Bench Aux 2</label>
+          <select id="benchAux2Select"></select>
+        </div>
+        <div class="field">
+          <label>Bench Aux 2 Max</label>
+          <input type="number" id="benchAux2MaxInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>Deadlift Aux</label>
+          <select id="deadliftAuxSelect"></select>
+        </div>
+        <div class="field">
+          <label>Deadlift Aux Max</label>
+          <input type="number" id="deadliftAuxMaxInput" step="0.5" />
+        </div>
+        <div class="field">
+          <label>OHP Aux</label>
+          <select id="ohpAuxSelect"></select>
+        </div>
+        <div class="field">
+          <label>OHP Aux Max</label>
+          <input type="number" id="ohpAuxMaxInput" step="0.5" />
+        </div>
+      </div>
+      <button class="secondary-btn" id="installGuide">Install on iOS</button>
+      <button class="primary-btn" id="saveSettings">Save Settings</button>
+    </section>
+
+    <section class="panel" id="installPanel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Install on iOS</div>
+          <div class="panel-sub">Add to Home Screen for the native feel</div>
+        </div>
+        <button class="icon-btn" id="closeInstall">✕</button>
+      </div>
+      <div class="install-steps">
+        <div class="install-step">
+          <div class="step-number">1</div>
+          <div>
+            <div class="step-title">Open in Safari</div>
+            <div class="step-text">iOS only supports install from Safari.</div>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="step-number">2</div>
+          <div>
+            <div class="step-title">Tap Share</div>
+            <div class="step-text">Use the share icon in the toolbar.</div>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="step-number">3</div>
+          <div>
+            <div class="step-title">Add to Home Screen</div>
+            <div class="step-text">Confirm and launch from your Home Screen.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
